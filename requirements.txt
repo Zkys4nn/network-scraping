@@ -1,0 +1,7 @@
+selenium
+dotenv
+pytesseract
+BeautifulSoup4
+pandas
+flask
+requests

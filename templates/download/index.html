@@ -1,0 +1,208 @@
+{% extends "layout/layout.html" %}
+
+{% block title %}Download Center{% endblock %}
+
+{% block content %}
+<div class="mx-auto bg-white rounded-lg shadow-sm overflow-hidden min-h-[calc(100vh-4rem)] flex flex-col md:flex-row">
+    <!-- Sidebar -->
+    <aside class="w-full md:w-64 bg-gradient-to-b from-indigo-50 to-white border-r border-indigo-100 p-4 flex flex-col transition-all duration-300">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-xl font-bold text-indigo-800 flex items-center">
+                <i class="fas fa-cloud-download-alt mr-3 text-indigo-600"></i> Download Center
+            </h1>
+            <button id="mobileMenuButton" class="md:hidden text-indigo-600">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <div id="sidebarContent" class="space-y-2 flex-1 transition-all duration-300">
+            <form method="POST" action="{{ url_for('download_panel') }}" class="group">
+                <input type="hidden" name="tool" value="orbit" />
+                <button type="submit" class="w-full px-4 py-3 rounded-lg flex items-center gap-3 transition-all duration-200 
+                    hover:bg-indigo-100 hover:shadow-sm hover:translate-x-1
+                    {% if request.args.get('tool') == 'orbit' %}bg-indigo-100 border-l-4 border-indigo-500 font-medium{% endif %}">
+                    <div class="w-8 h-8 rounded-full bg-indigo-100 group-hover:bg-indigo-200 flex items-center justify-center text-indigo-600">
+                        <i class="fas fa-satellite-dish"></i>
+                    </div>
+                    <span>Orbit Files</span>
+                </button>
+            </form>
+
+            <form method="POST" action="{{ url_for('download_panel') }}" class="group">
+                <input type="hidden" name="tool" value="netmonk" />
+                <button type="submit" class="w-full px-4 py-3 rounded-lg flex items-center gap-3 transition-all duration-200 
+                    hover:bg-pink-100 hover:shadow-sm hover:translate-x-1
+                    {% if request.args.get('tool') == 'netmonk' %}bg-pink-100 border-l-4 border-pink-500 font-medium{% endif %}">
+                    <div class="w-8 h-8 rounded-full bg-pink-100 group-hover:bg-pink-200 flex items-center justify-center text-pink-600">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <span>Netmonk Files</span>
+                </button>
+            </form>
+            
+            <form method="POST" action="{{ url_for('download_panel') }}" class="group">
+                <input type="hidden" name="tool" value="cacti" />
+                <button type="submit" class="w-full px-4 py-3 rounded-lg flex items-center gap-3 transition-all duration-200 
+                    hover:bg-emerald-100 hover:shadow-sm hover:translate-x-1
+                    {% if request.args.get('tool') == 'cacti' %}bg-emerald-100 border-l-4 border-emerald-500 font-medium{% endif %}">
+                    <div class="w-8 h-8 rounded-full bg-emerald-100 group-hover:bg-emerald-200 flex items-center justify-center text-emerald-600">
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <span>Cacti Files</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="mt-auto pt-4 border-t border-indigo-100 text-sm text-indigo-700">
+            <div class="flex items-center justify-between mb-1">
+                <span class="flex items-center">
+                    <i class="fas fa-database mr-2 text-indigo-500"></i>
+                    Storage Usage
+                </span>
+                <span class="font-medium">
+                    {% if storage_usage %}
+                    {{ '%0.2f'|format(storage_usage) }} MB
+                    {% else %}
+                    Loading...
+                    {% endif %}
+                </span>
+            </div>
+            <div class="w-full bg-indigo-100 rounded-full h-2">
+                <div class="bg-indigo-500 h-2 rounded-full" 
+                     style="width: {% if storage_usage %}{{ (storage_usage/max_storage*100)|round|int }}%{% else %}0{% endif %}%"></div>
+            </div>
+            <div class="text-xs text-indigo-500 mt-1 text-right">
+                Max {{ max_storage }} MB
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 overflow-auto bg-white transition-all duration-300">
+        {% if content %}
+        <div class="animate-fade-in">
+            {{ content | safe }}
+        </div>
+        {% else %}
+        <div class="h-full flex flex-col items-center justify-center text-center py-16 animate-fade-in">
+            <div class="w-32 h-32 mb-6 text-indigo-100">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" 
+                          d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+                </svg>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-800 mb-3">No files selected</h3>
+            <p class="text-gray-500 max-w-md mb-6">
+                Select a category from the sidebar to view available downloads
+            </p>
+            <div class="md:hidden">
+                <button id="showSidebarButton" class="px-4 py-2 bg-indigo-600 text-white rounded-lg shadow hover:bg-indigo-700 transition-colors">
+                    <i class="fas fa-folder-open mr-2"></i> Browse Files
+                </button>
+            </div>
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+<style>
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+        animation: fadeIn 0.3s ease-out forwards;
+    }
+    
+    /* Custom scrollbar for main content */
+    main::-webkit-scrollbar {
+        width: 8px;
+    }
+    main::-webkit-scrollbar-track {
+        background: #f1f5f9;
+    }
+    main::-webkit-scrollbar-thumb {
+        background: #c7d2fe;
+        border-radius: 4px;
+    }
+    main::-webkit-scrollbar-thumb:hover {
+        background: #a5b4fc;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mobile sidebar toggle
+        const mobileMenuButton = document.getElementById('mobileMenuButton');
+        const showSidebarButton = document.getElementById('showSidebarButton');
+        const sidebarContent = document.getElementById('sidebarContent');
+        
+        function toggleSidebar() {
+            sidebarContent.classList.toggle('hidden');
+            sidebarContent.classList.toggle('flex');
+        }
+        
+        if (mobileMenuButton) {
+            mobileMenuButton.addEventListener('click', toggleSidebar);
+        }
+        
+        if (showSidebarButton) {
+            showSidebarButton.addEventListener('click', toggleSidebar);
+        }
+        
+        // Responsive behavior - hide sidebar on small screens by default
+        if (window.innerWidth < 768) {
+            sidebarContent.classList.add('hidden');
+        }
+        
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 768) {
+                sidebarContent.classList.remove('hidden');
+            }
+        });
+        
+        // Active button state
+        const urlParams = new URLSearchParams(window.location.search);
+        const tool = urlParams.get('tool');
+        
+        if (tool) {
+            const buttons = document.querySelectorAll('button[type="submit"]');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-indigo-100', 'bg-pink-100', 'bg-emerald-100', 
+                                   'border-l-4', 'border-indigo-500', 'border-pink-500', 
+                                   'border-emerald-500', 'font-medium');
+            });
+            
+            const activeBtn = document.querySelector(`input[name="tool"][value="${tool}"]`);
+            if (activeBtn) {
+                const btn = activeBtn.nextElementSibling;
+                const colorClass = 
+                    tool === 'orbit' ? 'bg-indigo-100 border-l-4 border-indigo-500' :
+                    tool === 'netmonk' ? 'bg-pink-100 border-l-4 border-pink-500' :
+                    'bg-emerald-100 border-l-4 border-emerald-500';
+                btn.classList.add(colorClass, 'font-medium');
+            }
+        }
+        
+        // File download animation
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('a[download]')) {
+                const link = e.target.closest('a[download]');
+                const fileName = link.getAttribute('download');
+                
+                Swal.fire({
+                    title: 'Downloading',
+                    html: `Preparing <strong>${fileName}</strong>...`,
+                    timerProgressBar: true,
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

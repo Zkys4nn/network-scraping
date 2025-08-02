@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Daftar File Cacti</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        }
+        .file-card {
+            transition: all 0.2s ease;
+        }
+        .file-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        .animate-delay-100 {
+            animation-delay: 0.1s;
+        }
+        .animate-delay-200 {
+            animation-delay: 0.2s;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen flex flex-col items-center justify-center p-4 md:p-6 font-sans">
+    <div id="container" class="bg-white rounded-xl shadow-2xl max-w-6xl w-full p-6 md:p-8 space-y-6">
+        <!-- Header Section -->
+        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-6 gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-indigo-700 flex items-center gap-2">
+                    <i class="fas fa-satellite-dish text-indigo-600"></i>
+                    Daftar File Cacti
+                </h1>
+                <div id="file-count" class="flex items-center text-gray-600 mt-2">
+                    <i class="fas fa-spinner fa-spin mr-2 text-indigo-500"></i>
+                    <span>Memuat jumlah file...</span>
+                </div>
+            </div>
+            <!-- <a href="/" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 md:px-6 rounded-lg shadow-md transition-all flex items-center justify-center gap-2 w-full md:w-auto">
+                <i class="fas fa-arrow-left"></i>
+                Kembali
+            </a> -->
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="flex flex-col items-center justify-center gap-4 text-gray-500 py-8">
+            <div class="relative w-16 h-16">
+                <div class="absolute inset-0 rounded-full border-4 border-indigo-500 border-t-transparent animate-spin"></div>
+                <div class="absolute inset-2 rounded-full border-4 border-indigo-300 border-t-transparent animate-spin animation-delay-150"></div>
+            </div>
+            <p class="text-lg">Memuat daftar file...</p>
+        </div>
+
+        <!-- File List -->
+        <div id="file-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6" aria-live="polite" aria-busy="true"></div>
+
+        <!-- Empty State (hidden by default) -->
+        <div id="empty-state" class="hidden flex-col items-center justify-center py-12 text-center">
+            <div class="w-24 h-24 mb-6 text-gray-300">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                </svg>
+            </div>
+            <h3 class="text-xl font-medium text-gray-700 mb-2">Tidak ada file ditemukan</h3>
+            <p class="text-gray-500 max-w-md">Folder Cacti tidak mengandung file yang tersedia.</p>
+        </div>
+    </div>
+
+    <script>
+        async function fetchFiles() {
+            const listEl = document.getElementById('file-list');
+            const loadingEl = document.getElementById('loading');
+            const countEl = document.getElementById('file-count');
+            const emptyStateEl = document.getElementById('empty-state');
+
+            try {
+                const response = await fetch('/api/files/cacti');
+                if (!response.ok) throw new Error('Gagal mengambil daftar file');
+
+                const files = await response.json();
+                files.sort((a, b) => a.localeCompare(b));
+
+                // Update counter
+                countEl.innerHTML = `
+                    <i class="fas fa-file-alt text-indigo-500 mr-2"></i>
+                    <span>Total: <span class="font-semibold ${files.length > 0 ? 'text-indigo-600' : 'text-red-500'}">${files.length}</span> file</span>
+                `;
+
+                loadingEl.style.display = 'none';
+                listEl.setAttribute('aria-busy', 'false');
+
+                if (files.length === 0) {
+                    emptyStateEl.classList.remove('hidden');
+                    return;
+                }
+
+                listEl.innerHTML = '';
+
+                files.forEach((file, index) => {
+                    const fileExt = file.split('.').pop().toLowerCase();
+                    const iconColor = fileExt === 'xlsx' || fileExt === 'xls' ? 'text-green-500' : 'text-blue-500';
+                    
+                    const fileCard = document.createElement('div');
+                    fileCard.className = `file-card bg-white border border-gray-200 rounded-lg p-4 flex flex-col animate-fade-in animate-delay-${(index % 3) * 100}`;
+                    
+                    fileCard.innerHTML = `
+                        <div class="flex items-start gap-3 mb-3">
+                            <div class="${iconColor} text-3xl">
+                                ${fileExt === 'xlsx' || fileExt === 'xls' ? `
+                                    <i class="fas fa-file-excel"></i>
+                                ` : `
+                                    <i class="fas fa-file"></i>
+                                `}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-gray-900 truncate" title="${file}">${file}</p>
+                                <p class="text-xs text-gray-500 mt-1">${formatFileSize(100000)} • ${fileExt.toUpperCase()}</p>
+                            </div>
+                        </div>
+                        <div class="mt-auto flex justify-end">
+                            <a href="/download/cacti/${encodeURIComponent(file)}" 
+                               class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                               download>
+                                <i class="fas fa-download mr-1.5"></i> Unduh
+                            </a>
+                        </div>
+                    `;
+                    listEl.appendChild(fileCard);
+                });
+
+            } catch (error) {
+                loadingEl.innerHTML = `
+                    <div class="flex flex-col items-center text-red-500 gap-2">
+                        <i class="fas fa-exclamation-circle text-3xl"></i>
+                        <p>Gagal memuat daftar file</p>
+                        <p class="text-sm text-gray-500">${error.message}</p>
+                    </div>
+                `;
+                countEl.innerHTML = `
+                    <i class="fas fa-times-circle text-red-500 mr-2"></i>
+                    <span class="text-red-500">Error menghitung file</span>
+                `;
+                console.error(error);
+            }
+        }
+
+        // Helper function to format file size (mock - replace with actual file size)
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        document.addEventListener('DOMContentLoaded', fetchFiles);
+    </script>
+</body>
+</html>

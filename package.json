@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "@tailwindcss/cli": "^4.1.5",
+    "tailwindcss": "^4.1.5"
+  },
+  "name": "scrape",
+  "version": "1.0.0",
+  "description": "Run main.py file",
+  "main": "index.js",
+  "scripts": {
+    "css": "npx @tailwindcss/cli -i ./input/input.css -o ./templates/css/style.css --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zkys4nn/scrape.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Zkys4nn/scrape/issues"
+  },
+  "homepage": "https://github.com/Zkys4nn/scrape#readme"
+}
